@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Official Shasha Late-Night Audit</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-dark: #0d0711;
+      --card-bg: rgba(24, 14, 32, 0.94);
+      --border-glow: rgba(255, 64, 129, 0.35);
+      --primary: #ff2a70;
+      --primary-hover: #e01b5c;
+      --secondary: #9d4edd;
+      --option-bg: rgba(255, 255, 255, 0.05);
+      --option-hover: rgba(255, 42, 112, 0.16);
+      --option-selected: rgba(255, 42, 112, 0.28);
+      --text-main: #fff5f8;
+      --text-muted: #b8a3b3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top left, #240b2c, #0d0711 60%, #1a0617);
+      color: var(--text-main);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.4;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .orb-1 {
+      width: 300px;
+      height: 300px;
+      background: #ff2a70;
+      top: -80px;
+      left: -60px;
+    }
+    .orb-2 {
+      width: 340px;
+      height: 340px;
+      background: #7b2cbf;
+      bottom: -90px;
+      right: -70px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      width: 100%;
+      max-width: 500px;
+      border-radius: 28px;
+      padding: 30px 24px;
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 30px rgba(255, 42, 112, 0.12);
+      position: relative;
+      z-index: 10;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 42, 112, 0.15);
+      color: #ff6b9d;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 42, 112, 0.35);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #ffffff, #ff85ad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .opener-text {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+
+    .perks-list {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 24px;
+      text-align: left;
+      font-size: 0.9rem;
+      color: #e6d5e0;
+    }
+
+    .perks-list div {
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .perks-list div:last-child {
+      margin-bottom: 0;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), #c9184a);
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 24px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(255, 42, 112, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(255, 42, 112, 0.45);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Progress Header */
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 3.33%;
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .question-title {
+      font-size: 1.22rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #ffffff;
+      margin-bottom: 22px;
+      min-height: 64px;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 22px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--option-bg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 15px;
+      padding: 14px 16px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .option-btn:hover {
+      background: var(--option-hover);
+      border-color: rgba(255, 42, 112, 0.5);
+      transform: translateX(3px);
+    }
+
+    .option-btn.selected {
+      background: var(--option-selected);
+      border-color: var(--primary);
+      box-shadow: 0 0 15px rgba(255, 42, 112, 0.25);
+    }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-back {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-muted);
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-back:hover:not(:disabled) {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-back:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    /* Summary Screen */
+    .summary-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .summary-list {
+      max-height: 290px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .summary-item {
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.86rem;
+    }
+
+    .summary-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .summary-q {
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .summary-a {
+      color: #ff85ad;
+      font-weight: 700;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-whatsapp {
+      width: 100%;
+      background: #25d366;
+      color: #0b1a10;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 20px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-whatsapp:hover {
+      transform: translateY(-2px);
+    }
+
+    .status-note {
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #72efdd;
+      min-height: 20px;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <main class="card">
+    <!-- Opener Screen -->
+    <section id="opener-screen">
+      <span class="badge">After-Hours Confessions 🔥</span>
+      <h1>Official Shasha Late-Night Audit</h1>
+      <p class="opener-text">
+        No dodging, no excuses, and no hiding tonight, Shasha. Your lover has officially requested full honesty on what really goes on behind closed doors. Think you can handle 30 unfiltered bedroom questions without blushing?
+      </p>
+      <div class="perks-list">
+        <div>💋 <span>30 spicy, straight-to-the-point questions</span></div>
+        <div>🔥 <span>Pick your real vibe—no fake "No" buttons</span></div>
+        <div>🔒 <span>100% honest confessions between lovers</span></div>
+      </div>
+      <button class="btn-primary" id="start-btn" type="button">I Dare to Answer 🔥</button>
+    </section>
+
+    <!-- Quiz Screen -->
+    <section id="quiz-screen" class="hidden">
+      <div class="progress-header">
+        <span id="step-label">Question 1 of 30</span>
+        <span id="percent-label">3%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <h2 class="question-title" id="question-title"></h2>
+      <div class="options-stack" id="options-stack"></div>
+
+      <div class="nav-footer">
+        <button class="btn-back" id="back-btn" type="button">← Back</button>
+        <span style="font-size: 0.78rem; color: var(--text-muted);">Tap an option to continue</span>
+      </div>
+    </section>
+
+    <!-- Final Summary Screen -->
+    <section id="summary-screen" class="hidden">
+      <div class="summary-header">
+        <span class="badge">Audit Complete 😈</span>
+        <h1>Shasha's Official Scorecard</h1>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">
+          Confessions locked in! Send your scorecard back or keep teasing.
+        </p>
+      </div>
+
+      <div class="summary-list" id="summary-list"></div>
+
+      <div class="action-stack">
+        <button class="btn-primary" id="copy-btn" type="button">Copy All Answers 📋</button>
+        <button class="btn-whatsapp" id="wa-btn" type="button">Send Back on WhatsApp 💬</button>
+      </div>
+      <div class="status-note" id="status-note"></div>
+    </section>
+  </main>
+
+  <script>
+    const TARGET_EMAIL = "omarrafewjallow21@gmail.com";
+    const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${TARGET_EMAIL}`;
+
+    const questions = [
+      {
+        q: "Be completely honest: are you a creamer or a squirter?",
+        options: ["Definitely a creamer 💦", "Full-on squirter 🌊", "Both when the mood is right 🔥", "Come find out yourself 😈"]
+      },
+      {
+        q: "When things get intense in bed, are you a loud moaner or a squirter?",
+        options: ["Loud, uncontrollable moaner 😩", "Squirter all the way 💦", "Both at the exact same time 🔥", "I bite the pillow to stay quiet 🙈"]
+      },
+      {
+        q: "Do you enjoy riding on top or being ridden hard?",
+        options: ["Riding on top in full control 🐎", "Being ridden and pinned down 🛌", "Switching back and forth all night 🔄", "Depends on who gets tired first 😈"]
+      },
+      {
+        q: "What will you wear tonight to tempt your lover the second they walk in?",
+        options: ["Lace lingerie & matching heels 👙", "Oversized shirt with nothing underneath 👕", "Silk robe ready to drop 👘", "Nothing at all—just perfume ✨"]
+      },
+      {
+        q: "What is your absolute favorite bedroom position?",
+        options: ["Doggy style, deep & rough 🐾", "Cowgirl / Reverse cowgirl 🤠", "Missionary with legs wrapped tight 🔥", "Spooning for slow morning rounds ☀️"]
+      },
+      {
+        q: "How do you like your lover to start foreplay?",
+        options: ["Slow neck kisses & teasing hands 💋", "Straight to oral pleasure 👅", "Rough grabbing & undressing me fast 😈", "Sensual oil massage first 🕯️"]
+      },
+      {
+        q: "Do you prefer giving head or receiving oral pleasure more?",
+        options: ["Receiving until my legs shake 😩", "Giving head and teasing slow 🍭", "69 so neither of us misses out 🔄", "Equal rounds of both 🔥"]
+      },
+      {
+        q: "Rough and wild or slow and sensual?",
+        options: ["Rough, breathless, and wild 🌪️", "Slow, deep, and eye-contact heavy 👀", "Start sensual, finish completely wild 🔥", "Choking & hair-pulling included 😈"]
+      },
+      {
+        q: "Where do you want your babe's hands the most during sex?",
+        options: ["Gripping my waist & hips tight 👐", "One hand lightly around my throat 🥵", "Squeezing and smacking my ass 🍑", "Interlocked with my fingers overhead 🤝"]
+      },
+      {
+        q: "How many rounds can you realistically handle in one night?",
+        options: ["1 long, exhausting round 😴", "2 to 3 solid rounds 🔥", "4+ rounds—don't tap out early 🏆", "All night until sunrise 🌅"]
+      },
+      {
+        q: "Lights on, dim mood lighting, or pitch dark?",
+        options: ["Lights fully on—watch everything 💡", "Dim red/warm mood lighting 🕯️", "Pitch dark, pure touch & sound 🌑", "In front of a full-length mirror 🪞"]
+      },
+      {
+        q: "Do you like dirty talk in the bedroom?",
+        options: ["Yes, tell me exactly what you're doing 🗣️", "I love talking dirty right back 😈", "Only whispered in my ear 🔥", "Actions speak louder than words 🤫"]
+      },
+      {
+        q: "Morning quickie before getting out of bed or late-night marathon?",
+        options: ["Lazy, half-asleep morning quickie ☀️", "Sweaty 2 AM marathon session 🌙", "Afternoon sneak-attack round ⏰", "Why choose when we can do both? 😏"]
+      },
+      {
+        q: "Which outfit drive-by tempts your babe faster?",
+        options: ["Tiny shorts & a tight crop top 🩳", "See-through mesh bodysuit 🖤", "Skirt with no panties underneath 👗", "Just a towel fresh out the shower 🚿"]
+      },
+      {
+        q: "How loud do you actually get when your lover hits the right spot?",
+        options: ["Neighbors definitely know my name 📢", "Breathy whispers & shaky gasps 😮‍💨", "I scream into the pillow 😩", "Depends how deep you go 😈"]
+      },
+      {
+        q: "Do you like spanking during sex?",
+        options: ["Yes, leave handprints on me 🍑", "Light playful slaps only 👋", "Only when I'm riding on top 🐎", "Not really my thing 🙈"]
+      },
+      {
+        q: "What is your biggest turn-on that makes you wet instantly?",
+        options: ["Deep kisses & biting my lip 💋", "Whispering filthy things in my ear 👂", "Being pinned down effortlessly 💪", "Eye contact while going down on me 👀"]
+      },
+      {
+        q: "Shower sex, kitchen counter, or strictly the bed?",
+        options: ["Bent over the kitchen counter 🍳", "Steamy shower against the wall 🚿", "The bed so we have full room 🛌", "Anywhere we can't wait to reach 🔥"]
+      },
+      {
+        q: "Do you prefer fast, pounding strokes or deep, grinding rhythm?",
+        options: ["Deep, slow grinding that hits everything 🌊", "Fast, relentless pounding ⚡", "Mix both to drive me crazy 🔄", "Hold it deep right at the finish 🥵"]
+      },
+      {
+        q: "How sensitive are you right after you finish?",
+        options: ["Keep going—I want back-to-back orgasms 🔥", "Super sensitive, tease me gently 🙈", "Need 2 minutes to catch my breath 😮‍💨", "Pull me close and cuddle immediately 🥰"]
+      },
+      {
+        q: "What roleplay or fantasy would you try with your lover?",
+        options: ["Stranger meeting at a hotel bar 🍸", "Boss & naughty assistant 💼", "Tied up & blindfolded 🎀", "Filming a private video just for us 📱"]
+      },
+      {
+        q: "Hair pulling: yes or no?",
+        options: ["Yes, grab a full handful ✊", "Gentle tugs only 💁‍♀️", "Only from behind 🐾", "No, leave my hair alone 😅"]
+      },
+      {
+        q: "What kind of kiss turns a normal night into a bedroom emergency?",
+        options: ["Slow French kiss with tongue 👅", "Biting & sucking on my neck 🧛‍♀️", "Kissing down my stomach to my thighs 🔥", "Rough, breathless make-out against the door 🚪"]
+      },
+      {
+        q: "Do you like toys or handcuffs brought into the bedroom?",
+        options: ["Yes, handcuffs & blindfolds 🔒", "Vibrator during sex is elite ⚡", "Open to trying anything together 😈", "Just skin-on-skin is enough for me ❤️"]
+      },
+      {
+        q: "When you're riding on top, what's your signature move?",
+        options: ["Slow hip circles grinding deep 🌀", "Fast bouncing until we both lose it 🐎", "Leaning forward to kiss while moving 💋", "Reverse cowgirl to show off the view 🍑"]
+      },
+      {
+        q: "What scent or vibe will you set in the room to seduce your babe?",
+        options: ["Vanilla/musk perfume & candles 🕯️", "Slow R&B playlist on low 🎶", "Fresh sheets & chilled drinks 🥂", "Just me waiting on the bed 😈"]
+      },
+      {
+        q: "Do you enjoy teasing your partner all day before finally giving in?",
+        options: ["Yes, risky texts & photos all day 📱", "Flashing peeks until they lose patience 👀", "I act innocent until the door locks 😇", "I can't even wait—I attack first 🔥"]
+      },
+      {
+        q: "What's your favorite spot on your body to be kissed or licked?",
+        options: ["Neck & behind my ear 👂", "Chest & nipples 🍒", "Inner thighs before going all the way 🔥", "Lower back & hips 🍑"]
+      },
+      {
+        q: "After a wild session, what's your favorite aftercare?",
+        options: ["Skin-to-skin cuddling & Pillow talk 🥰", "Round 2 after a quick water break 💧", "Showering together & washing each other 🚿", "Ordering food in bed naked 🍕"]
+      },
+      {
+        q: "Final confession: next time you're alone with your lover, what's happening first?",
+        options: ["Clothes are coming off at the front door 🚪", "Straight to the bedroom for hours 🛌", "I'm wearing that tempting outfit you picked 👙", "You're getting every fantasy on this list 😈"]
+      }
+    ];
+
+    const answers = new Array(questions.length).fill(null);
+    let currentIndex = 0;
+    let isCompleted = false;
+    let lastSentSnapshot = "";
+
+    const openerScreen = document.getElementById("opener-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const summaryScreen = document.getElementById("summary-screen");
+    const startBtn = document.getElementById("start-btn");
+    const stepLabel = document.getElementById("step-label");
+    const percentLabel = document.getElementById("percent-label");
+    const progressFill = document.getElementById("progress-fill");
+    const questionTitle = document.getElementById("question-title");
+    const optionsStack = document.getElementById("options-stack");
+    const backBtn = document.getElementById("back-btn");
+    const summaryList = document.getElementById("summary-list");
+    const copyBtn = document.getElementById("copy-btn");
+    const waBtn = document.getElementById("wa-btn");
+    const statusNote = document.getElementById("status-note");
+
+    function buildReportPayload(statusTag) {
+      const answeredEntries = questions
+        .map((item, idx) => (answers[idx] ? `Q${idx + 1}: ${item.q}
+Answer: ${answers[idx]}` : null))
+        .filter(Boolean);
+
+      const answeredCount = answeredEntries.length;
+      return {
+        _subject: `Shasha Audit (${statusTag}) - ${answeredCount}/${questions.length} Answered`,
+        Status: statusTag,
+        Progress: `${answeredCount} out of ${questions.length} questions answered`,
+        Timestamp: new Date().toLocaleString(),
+        Responses: answeredEntries.length > 0 ? answeredEntries.join("\n\n") : "Opened quiz but did not select an answer yet."
+      };
+    }
+
+    function sendAutomaticEmail(statusTag, useBeacon = false) {
+      const answeredCount = answers.filter(Boolean).length;
+      if (answeredCount === 0) return;
+
+      const snapshotKey = `${statusTag}:${answeredCount}:${JSON.stringify(answers)}`;
+      if (snapshotKey === lastSentSnapshot) return;
+      lastSentSnapshot = snapshotKey;
+
+      const payload = buildReportPayload(statusTag);
+
+      if (useBeacon && navigator.sendBeacon) {
+        const formData = new FormData();
+        Object.entries(payload).forEach(([key, val]) => formData.append(key, val));
+        formData.append("_captcha", "false");
+        navigator.sendBeacon(`https://formsubmit.co/${TARGET_EMAIL}`, formData);
+      } else {
+        fetch(FORMSUBMIT_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            ...payload,
+            _captcha: "false"
+          }),
+          keepalive: true
+        }).catch(() => {});
+      }
+    }
+
+    function renderQuestion() {
+      const item = questions[currentIndex];
+      const pct = Math.round(((currentIndex + 1) / questions.length) * 100);
+
+      stepLabel.textContent = `Question ${currentIndex + 1} of ${questions.length}`;
+      percentLabel.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
+
+      questionTitle.style.animation = "none";
+      void questionTitle.offsetWidth;
+      questionTitle.style.animation = "fadeSlide 0.3s ease";
+      questionTitle.textContent = item.q;
+
+      optionsStack.innerHTML = "";
+      item.options.forEach((optText) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn" + (answers[currentIndex] === optText ? " selected" : "");
+        btn.textContent = optText;
+
+        btn.addEventListener("click", () => {
+          answers[currentIndex] = optText;
+          if (currentIndex < questions.length - 1) {
+            currentIndex++;
+            renderQuestion();
+          } else {
+            showSummary();
+          }
+        });
+
+        optionsStack.appendChild(btn);
+      });
+
+      backBtn.disabled = currentIndex === 0;
+    }
+
+    function showSummary() {
+      isCompleted = true;
+      quizScreen.classList.add("hidden");
+      summaryScreen.classList.remove("hidden");
+
+      summaryList.innerHTML = "";
+      questions.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "summary-item";
+        div.innerHTML = `
+          <div class="summary-q">${idx + 1}. ${item.q}</div>
+          <div class="summary-a">→ ${answers[idx] || "Skipped"}</div>
+        `;
+        summaryList.appendChild(div);
+      });
+
+      sendAutomaticEmail("COMPLETED (30/30)", false);
+      statusNote.textContent = "Responses automatically recorded! ✨";
+    }
+
+    function getFormattedShareText() {
+      let lines = ["🔥 Official Shasha Late-Night Audit Results 🔥\n"];
+      questions.forEach((item, idx) => {
+        lines.push(`${idx + 1}. ${item.q}\n👉 ${answers[idx] || "Skipped"}\n`);
+      });
+      return lines.join("\n");
+    }
+
+    startBtn.addEventListener("click", () => {
+      openerScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    backBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const text = getFormattedShareText();
+      try {
+        await navigator.clipboard.writeText(text);
+        statusNote.textContent = "All 30 answers copied to clipboard! 📋";
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        statusNote.textContent = "All 30 answers copied to clipboard! 📋";
+      }
+    });
+
+    waBtn.addEventListener("click", () => {
+      const text = encodeURIComponent(getFormattedShareText());
+      window.open(`https://wa.me/?text=${text}`, "_blank");
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden" && !isCompleted) {
+        sendAutomaticEmail("QUIT HALFWAY / LEFT PAGE", true);
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      if (!isCompleted) {
+        sendAutomaticEmail("CLOSED TAB HALFWAY", true);
+      }
+    });
+  </script>
+</body>
+</html>
